@@ -1,0 +1,50 @@
+services:
+  # ----------------------------------------------------------------------
+  # Database (MySQL)
+  # ----------------------------------------------------------------------
+  mysql_db:
+    image: mysql:8.0
+    container_name: madera_mysql_local
+    platform: linux/amd64
+    ports:
+      - "3307:3306"
+    environment:
+      # Contraseña que ya tienes en tu .env local (root / marte)
+      MYSQL_ROOT_PASSWORD: marte
+      MYSQL_DATABASE: db_maderera_erp
+    volumes:
+      - mysql_data:/var/lib/mysql
+      # Script de inicialización (restauración automática)
+      - ./scrips/backup_madera_erp.sql:/docker-entrypoint-initdb.d/1-init.sql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  # ----------------------------------------------------------------------
+  # Backend
+  # ----------------------------------------------------------------------
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: madera_backend_local
+    ports:
+      - "3000:3000"
+    depends_on:
+      mysql_db:
+        condition: service_healthy
+    env_file:
+      - .env
+    environment:
+      - NODE_ENV=production
+      # Dentro de Docker, MySQL escucha en puerto 3306 (el puerto 3307 es solo para el host)
+      - DATABASE_URL=mysql://root:marte@mysql_db:3306/db_maderera_erp
+      - JWT_SECRET=maderera-backend-super-secreto-jwt-2026-development
+      - JWT_REFRESH_SECRET=maderera-backend-refresh-token-secreto-2026-development
+    restart: unless-stopped
+
+volumes:
+  mysql_data:
