@@ -11,10 +11,7 @@ export class AuthController {
             const validatedData = loginSchema.parse(req.body);
             const result = await authService.login(validatedData.username, validatedData.password);
 
-            res.json({
-                status: 'success',
-                data: result,
-            });
+            res.json(result);
         } catch (error) {
             next(error);
         }
@@ -25,10 +22,7 @@ export class AuthController {
             const validatedData = refreshTokenSchema.parse(req.body);
             const result = await authService.refreshAccessToken(validatedData.refreshToken);
 
-            res.json({
-                status: 'success',
-                data: result,
-            });
+            res.json(result);
         } catch (error) {
             next(error);
         }

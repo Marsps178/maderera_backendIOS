@@ -120,6 +120,16 @@ export class AuthService {
             throw new AppError(404, 'Usuario no encontrado');
         }
 
-        return usuario;
+        // Transformar respuesta para que coincida con formato iOS (id, nombre en lugar de id_usuario, nombre_completo)
+        return {
+            id: usuario.id_usuario,
+            username: usuario.username,
+            nombre: usuario.nombre_completo,
+            rol: usuario.rol,
+            activo: usuario.activo,
+            ultimo_login: usuario.ultimo_login,
+            created_at: usuario.created_at,
+            supervisores: usuario.supervisores,
+        };
     }
 }
